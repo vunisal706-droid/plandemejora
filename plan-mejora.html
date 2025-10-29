@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Mejora - Gestión de Indicadores</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1565c0;
+            --primary-dark: #0d47a1;
+            --success: #2e7d32;
+            --warning: #f57c00;
+            --danger: #c62828;
+            --bg: #f5f5f5;
+            --card: #ffffff;
+            --text: #212121;
+            --text-secondary: #757575;
+            --border: #e0e0e0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .school-info {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        nav {
+            background: white;
+            border-bottom: 2px solid var(--border);
+            padding: 0 2rem;
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            position: sticky;
+            top: 70px;
+            z-index: 99;
+        }
+
+        nav button {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+
+        nav button:hover {
+            color: var(--primary);
+            background: rgba(21, 101, 192, 0.05);
+        }
+
+        nav button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .factor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .factor-card {
+            background: var(--card);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+            break-inside: avoid;
+        }
+
+        .factor-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .factor-header h3 {
+            font-size: 1.1rem;
+        }
+
+        .factor-header .toggle {
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+        }
+
+        .factor-header.collapsed .toggle {
+            transform: rotate(-90deg);
+        }
+
+        .factor-content {
+            padding: 1.5rem;
+        }
+
+        .factor-content.collapsed {
+            display: none;
+        }
+
+        .subfactor {
+            border-left: 4px solid var(--primary);
+            padding-left: 1rem;
+            margin-bottom: 2rem;
+            break-inside: avoid;
+        }
+
+        .subfactor h4 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .indicator-item {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--warning);
+            break-inside: avoid;
+        }
+
+        .indicator-item.success {
+            border-left-color: var(--success);
+        }
+
+        .indicator-item.danger {
+            border-left-color: var(--danger);
+        }
+
+        .indicator-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .indicator-name {
+            font-weight: 600;
+            color: var(--text);
+            flex: 1;
+        }
+
+        .indicator-number {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .proposals-section {
+            margin-top: 1rem;
+        }
+
+        .proposal-item {
+            background: white;
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--border);
+            position: relative;
+            break-inside: avoid;
+        }
+
+        .proposal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .proposal-text {
+            flex: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .proposal-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .proposal-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .proposal-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.3rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .priority-select {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .priority-option {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .priority-option.selected {
+            border-color: var(--primary);
+            background: rgba(21, 101, 192, 0.1);
+        }
+
+        .priority-option.alta {
+            border-color: var(--danger);
+        }
+
+        .priority-option.alta.selected {
+            background: rgba(198, 40, 40, 0.1);
+        }
+
+        /* ESTILOS DE IMPRESIÓN */
+        @media print {
+            body {
+                background: white;
+                font-size: 11pt;
+            }
+
+            header, nav, .btn, .modal, .proposal-actions, .no-print {
+                display: none !important;
+            }
+
+            main {
+                max-width: 100%;
+                padding: 0;
+                margin: 0;
+            }
+
+            .factor-header {
+                background: #1565c0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                page-break-after: avoid;
+            }
+
+            .factor-content {
+                display: block !important;
+                page-break-inside: avoid;
+            }
+
+            .factor-card {
+                page-break-inside: avoid;
+                margin-bottom: 1rem;
+            }
+
+            .subfactor {
+                page-break-inside: avoid;
+            }
+
+            .indicator-item {
+                page-break-inside: avoid;
+                border: 1px solid #ddd;
+            }
+
+            .proposal-item {
+                page-break-inside: avoid;
+            }
+
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 2rem;
+                padding-bottom: 1rem;
+                border-bottom: 3px solid #1565c0;
+            }
+
+            .print-header h1 {
+                color: #1565c0;
+                margin-bottom: 0.5rem;
+            }
+
+            .summary-table {
+                page-break-before: always;
+                margin-top: 2rem;
+            }
+
+            .summary-table h2 {
+                color: #1565c0;
+                margin-bottom: 1rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 2px solid #1565c0;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 1rem;
+            }
+
+            table th,
+            table td {
+                border: 1px solid #ddd;
+                padding: 0.5rem;
+                text-align: left;
+            }
+
+            table th {
+                background: #1565c0;
+                color: white;
+                font-weight: bold;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            table tr:nth-child(even) {
+                background: #f5f5f5;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        @media print {
+            .print-only {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            main {
+                padding: 0 1rem;
+            }
+
+            nav {
+                padding: 0 1rem;
+            }
+
+            nav button {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .indicator-header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabecera para impresión -->
+    <div class="print-only print-header">
+        <h1>PLAN DE MEJORA DEL CENTRO</h1>
+        <p><strong id="printCenterName">CEIP</strong> - Código: <span id="printCenterCode">18008853</span></p>
+        <p>Curso <span id="printSchoolYear">2024/2025</span></p>
+    </div>
+
+    <header class="no-print">
+        <h1>📊 Plan de Mejora del Centro</h1>
+        <div class="school-info">
+            <span id="centerName">CEIP</span> | 
+            <span id="schoolYear">Curso 2024/2025</span>
+            <span id="statusIndicator" style="margin-left: 1rem; padding: 0.25rem 0.5rem; background: rgba(255,255,255,0.2); border-radius: 4px; font-size: 0.8rem;">
+                ⏳ Cargando...
+            </span>
+        </div>
+    </header>
+
+    <nav class="no-print">
+        <button class="nav-btn active" data-view="dashboard">📈 Resumen</button>
+        <button class="nav-btn" data-view="indicators">📋 Indicadores</button>
+        <button class="nav-btn" data-view="proposals">💡 Propuestas</button>
+        <button class="nav-btn" data-view="config">⚙️ Configuración</button>
+    </nav>
+
+    <main>
+        <!-- VISTA DASHBOARD -->
+        <section id="dashboard" class="view active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Indicadores</h3>
+                    <div class="value" id="totalIndicators">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Propuestas Activas</h3>
+                    <div class="value" id="totalProposals">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Prioridad Alta</h3>
+                    <div class="value" id="highPriority">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Indicadores con Propuestas</h3>
+                    <div class="value" id="indicatorsWithProposals">0</div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <button class="btn btn-primary" id="btnPrintReport" style="margin-right: 1rem;">
+                    🖨️ Imprimir Plan Completo
+                </button>
+                <button class="btn btn-success" id="btnExportExcel">
+                    📊 Exportar a Excel
+                </button>
+            </div>
+
+            <h2 style="margin-bottom: 1rem;">Indicadores con Propuestas</h2>
+            <div id="dashboardIndicators"></div>
+        </section>
+
+        <!-- VISTA INDICADORES -->
+        <section id="indicators" class="view">
+            <div id="factorsList" class="factor-list"></div>
+        </section>
+
+        <!-- VISTA PROPUESTAS -->
+        <section id="proposals" class="view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>Todas las Propuestas de Mejora</h2>
+            </div>
+
+            <div id="allProposals"></div>
+        </section>
+
+        <!-- VISTA CONFIGURACIÓN -->
+        <section id="config" class="view">
+            <h2>Configuración del Centro</h2>
+            
+            <div class="form-group">
+                <label>Nombre del Centro</label>
+                <input type="text" id="configCenterName" placeholder="CEIP...">
+            </div>
+
+            <div class="form-group">
+                <label>Código del Centro</label>
+                <input type="text" id="configCenterCode" placeholder="18008853">
+            </div>
+
+            <div class="form-group">
+                <label>Año Escolar</label>
+                <input type="text" id="configSchoolYear" placeholder="2024/2025">
+            </div>
+
+            <button class="btn btn-primary" id="btnSaveConfig">💾 Guardar Configuración</button>
+
+            <hr style="margin: 2rem 0;">
+
+            <h3>Gestión de Datos</h3>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+                <button class="btn btn-success" id="btnExportData">📥 Exportar Datos</button>
+                <button class="btn btn-primary" id="btnImportData">📤 Importar Datos</button>
+                <button class="btn btn-danger" id="btnClearData">🗑️ Borrar Todos los Datos</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Panel de depuración (mostrar con Ctrl+D) -->
+    <div id="debugPanel" style="display: none; position: fixed; bottom: 0; right: 0; width: 400px; max-height: 300px; background: #1a1a1a; color: #0f0; padding: 1rem; overflow-y: auto; font-family: monospace; font-size: 0.85rem; border-top-left-radius: 8px; z-index: 9999;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <strong style="color: #fff;">🐛 Panel de Depuración</strong>
+            <button onclick="document.getElementById('debugPanel').style.display='none'" style="background: none; border: none; color: #fff; cursor: pointer;">✕</button>
+        </div>
+        <div id="debugLog" style="font-size: 0.8rem;"></div>
+    </div>
+
+    <!-- MODAL AÑADIR PROPUESTA -->
+    <div id="proposalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nueva Propuesta de Mejora</h3>
+                <button class="close-modal" id="btnCloseModal">&times;</button>
+            </div>
+
+            <form id="proposalForm">
+                <input type="hidden" id="proposalId">
+                <input type="hidden" id="proposalIndicatorId">
+                
+                <div class="form-group">
+                    <label>Indicador Seleccionado</label>
+                    <div id="selectedIndicatorInfo" style="padding: 0.75rem; background: #f5f5f5; border-radius: 4px; font-size: 0.9rem;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Propuesta de Mejora *</label>
+                    <textarea id="proposalText" required placeholder="Describe la propuesta de mejora..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Agentes Implicados *</label>
+                    <input type="text" id="proposalAgents" required placeholder="Ej: Equipo directivo, Claustro, ETCP, Tutores...">
+                    <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">
+                        Especifica quién será responsable de llevar a cabo esta propuesta
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Temporalización *</label>
+                    <input type="text" id="proposalTiming" required placeholder="Ej: Todo el curso, 1er trimestre, Septiembre-Diciembre...">
+                    <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">
+                        Indica cuándo se llevará a cabo esta propuesta
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Prioridad *</label>
+                    <div class="priority-select">
+                        <div class="priority-option alta" data-priority="alta">
+                            🔴 Alta
+                        </div>
+                        <div class="priority-option" data-priority="media">
+                            🟡 Media
+                        </div>
+                        <div class="priority-option" data-priority="baja">
+                            🟢 Baja
+                        </div>
+                    </div>
+                    <input type="hidden" id="proposalPriority" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">💾 Guardar Propuesta</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Activar depuración (cambiar a false en producción)
+        const DEBUG = true;
+        
+        function log(...args) {
+            if (DEBUG) {
+                console.log('[Plan Mejora]', ...args);
+                
+                // También mostrar en panel de depuración si está visible
+                const debugLog = document.getElementById('debugLog');
+                if (debugLog && document.getElementById('debugPanel').style.display !== 'none') {
+                    const msg = args.map(arg => 
+                        typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
+                    ).join(' ');
+                    const time = new Date().toLocaleTimeString();
+                    debugLog.innerHTML += `<div style="margin-bottom: 0.25rem;">[${time}] ${msg}</div>`;
+                    debugLog.scrollTop = debugLog.scrollHeight;
+                }
+            }
+        }
+
+        // Activar panel de depuración con Ctrl+D
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'd') {
+                e.preventDefault();
+                const panel = document.getElementById('debugPanel');
+                panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+                if (panel.style.display === 'block') {
+                    log('Panel de depuración activado');
+                }
+            }
+        });
+
+        // Verificar soporte de localStorage
+        function checkLocalStorage() {
+            try {
+                const test = '__test__';
+                localStorage.setItem(test, test);
+                localStorage.removeItem(test);
+                return true;
+            } catch(e) {
+                console.warn('localStorage no disponible:', e);
+                return false;
+            }
+        }
+
+        const hasLocalStorage = checkLocalStorage();
+        log('localStorage disponible:', hasLocalStorage);
+
+        // ============================================
+        // ESTRUCTURA DE DATOS CON INDICADORES PREDEFINIDOS
+        // ============================================
+
+        const FACTORS_STRUCTURE = [
+            {
+                id: 'f1',
+                name: 'F1. Utilización del tiempo de planificación y desarrollo de aprendizajes',
+                subfactors: [
+                    { 
+                        id: 'f1.1', 
+                        name: '1.1. Criterios de asignación de enseñanzas, grupos y horarios',
+                        indicators: [
+                            'Criterios pedagógicos para la asignación de tutorías',
+                            'Distribución equitativa de especialidades',
+                            'Criterios de agrupamiento del alumnado',
+                            'Coordinación horaria entre especialistas y tutores'
+                        ]
+                    },
+                    { 
+                        id: 'f1.2', 
+                        name: '1.2. Cumplimiento del calendario laboral y escolar',
+                        indicators: [
+                            'Porcentaje de cumplimiento del calendario escolar',
+                            'Registro y control de ausencias del profesorado',
+                            'Sistema de sustituciones del profesorado',
+                            'Cumplimiento de horarios y puntualidad'
+                        ]
+                    },
+                    { 
+                        id: 'f1.3', 
+                        name: '1.3. Utilización efectiva del tiempo de aprendizaje en el aula',
+                        indicators: [
+                            'Aprovechamiento del tiempo lectivo',
+                            'Rutinas de entrada y salida del aula',
+                            'Tiempo dedicado a tareas académicas',
+                            'Organización de espacios y tiempos en el aula'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'f2',
+                name: 'F2. Concreción del currículum adaptado al contexto',
+                subfactors: [
+                    { 
+                        id: 'f2.1', 
+                        name: '2.1. Secuencias de contenidos por áreas',
+                        indicators: [
+                            'Programaciones didácticas actualizadas',
+                            'Secuenciación de contenidos por ciclos',
+                            'Coordinación vertical entre ciclos',
+                            'Integración de competencias clave'
+                        ]
+                    },
+                    { 
+                        id: 'f2.2', 
+                        name: '2.2. Estrategias metodológicas propias',
+                        indicators: [
+                            'Metodologías activas y participativas',
+                            'Integración de las TIC en el aula',
+                            'Trabajo por proyectos o tareas',
+                            'Estrategias de lectura y escritura'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'f3',
+                name: 'F3. Evaluación de resultados y medidas de mejora',
+                subfactors: [
+                    { 
+                        id: 'f3.1', 
+                        name: '3.1. Criterios de evaluación, promoción y titulación',
+                        indicators: [
+                            'Criterios de evaluación comunes',
+                            'Instrumentos de evaluación variados',
+                            'Criterios de promoción consensuados',
+                            'Evaluación continua y formativa'
+                        ]
+                    },
+                    { 
+                        id: 'f3.2', 
+                        name: '3.2. Evaluación del alumnado y resultados pruebas externas',
+                        indicators: [
+                            'Resultados académicos por áreas',
+                            'Análisis de resultados de evaluaciones externas',
+                            'Tasa de promoción del alumnado',
+                            'Medidas de refuerzo y ampliación'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'f4',
+                name: 'F4. Inclusión escolar y atención a las necesidades de aprendizaje',
+                subfactors: [
+                    { 
+                        id: 'f4.1', 
+                        name: '4.1. Medidas de atención a la diversidad',
+                        indicators: [
+                            'Detección temprana de necesidades',
+                            'Programas de refuerzo educativo',
+                            'Apoyos dentro y fuera del aula',
+                            'Adaptaciones curriculares significativas y no significativas'
+                        ]
+                    },
+                    { 
+                        id: 'f4.2', 
+                        name: '4.2. Programación adaptada',
+                        indicators: [
+                            'Personalización del aprendizaje',
+                            'Materiales adaptados a diferentes niveles',
+                            'Seguimiento individualizado del alumnado',
+                            'Coordinación entre tutores y especialistas de apoyo'
+                        ]
+                    },
+                    { 
+                        id: 'f4.3', 
+                        name: '4.3. Tutorización del alumnado y relación con familias',
+                        indicators: [
+                            'Plan de acción tutorial',
+                            'Comunicación efectiva con las familias',
+                            'Reuniones periódicas con familias',
+                            'Participación de las familias en el centro'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'f5',
+                name: 'F5. Dirección y coordinación orientada a la eficacia',
+                subfactors: [
+                    { 
+                        id: 'f5.1', 
+                        name: '5.1. Equipo Directivo y Órganos de Coordinación',
+                        indicators: [
+                            'Funcionamiento del Equipo Directivo',
+                            'Coordinación de ciclos y equipos docentes',
+                            'ETCP: análisis y toma de decisiones',
+                            'Liderazgo pedagógico del centro'
+                        ]
+                    },
+                    { 
+                        id: 'f5.2', 
+                        name: '5.2. Documentos de planificación',
+                        indicators: [
+                            'Actualización del Proyecto Educativo',
+                            'Plan de Centro consensuado',
+                            'Memoria de autoevaluación',
+                            'Plan de Mejora del centro'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'f6',
+                name: 'F6. Relación interpersonal y clima escolar',
+                subfactors: [
+                    { 
+                        id: 'f6.1', 
+                        name: '6.1. Regulación y educación para la convivencia',
+                        indicators: [
+                            'Plan de Convivencia actualizado',
+                            'Gestión de conflictos en el aula',
+                            'Normas de convivencia consensuadas',
+                            'Clima positivo en el centro'
+                        ]
+                    },
+                    { 
+                        id: 'f6.2', 
+                        name: '6.2. Inclusión de educación en valores',
+                        indicators: [
+                            'Proyectos de educación en valores',
+                            'Actividades de cohesión grupal',
+                            'Prevención del acoso escolar',
+                            'Educación emocional'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'f7',
+                name: 'F7. Otras propuestas de mejora',
+                subfactors: [
+                    { 
+                        id: 'f7.1', 
+                        name: '7.1. Otras propuestas',
+                        indicators: [
+                            'Formación del profesorado',
+                            'Innovación educativa',
+                            'Participación en programas educativos',
+                            'Relación con el entorno'
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // Estructura para almacenar datos
+        let appData = {
+            config: {
+                centerName: 'CEIP',
+                centerCode: '18008853',
+                schoolYear: '2024/2025'
+            },
+            selectedIndicators: [],
+            nextIndicatorNumber: 1,
+            nextProposalNumber: 1
+        };
+
+        // Función para asegurar la integridad de appData
+        function ensureAppDataIntegrity() {
+            if (!appData) {
+                appData = {};
+            }
+            if (!appData.config) {
+                appData.config = {
+                    centerName: 'CEIP',
+                    centerCode: '18008853',
+                    schoolYear: '2024/2025'
+                };
+            }
+            if (!appData.selectedIndicators) {
+                appData.selectedIndicators = [];
+            }
+            if (!appData.nextIndicatorNumber) {
+                appData.nextIndicatorNumber = 1;
+            }
+            if (!appData.nextProposalNumber) {
+                appData.nextProposalNumber = 1;
+            }
+            return appData;
+        }
+
+        // ============================================
+        // INICIALIZACIÓN
+        // ============================================
+
+        function setStatus(message, color = 'rgba(255,255,255,0.2)') {
+            const status = document.getElementById('statusIndicator');
+            if (status) {
+                status.textContent = message;
+                status.style.background = color;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            log('=== INICIANDO APLICACIÓN ===');
+            
+            try {
+                setStatus('⏳ Cargando datos...', 'rgba(255,255,255,0.2)');
+                log('1. Cargando datos...');
+                loadData();
+                
+                setStatus('⏳ Inicializando...', 'rgba(255,255,255,0.2)');
+                log('2. Inicializando navegación...');
+                initializeNavigation();
+                
+                log('3. Inicializando event listeners...');
+                initializeEventListeners();
+                
+                log('4. Renderizando indicadores...');
+                renderIndicators();
+                
+                log('5. Actualizando dashboard...');
+                updateDashboard();
+                
+                setStatus('✅ Listo', 'rgba(76, 175, 80, 0.3)');
+                log('=== APLICACIÓN INICIADA CORRECTAMENTE ===');
+                
+                // Ocultar el indicador después de 3 segundos
+                setTimeout(() => {
+                    const status = document.getElementById('statusIndicator');
+                    if (status) status.style.display = 'none';
+                }, 3000);
+            } catch (error) {
+                setStatus('❌ Error', 'rgba(244, 67, 54, 0.3)');
+                console.error('❌ ERROR EN INICIALIZACIÓN:', error);
+                console.error('Stack:', error.stack);
+                alert('Error al iniciar la aplicación. Abre la consola del navegador (F12) para más detalles.\n\nError: ' + error.message);
+            }
+        });
+
+        // ============================================
+        // NAVEGACIÓN
+        // ============================================
+
+        function initializeNavigation() {
+            log('Inicializando navegación...');
+            const navButtons = document.querySelectorAll('.nav-btn');
+            log('Botones de navegación encontrados:', navButtons.length);
+            
+            navButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const view = this.dataset.view;
+                    log('Navegando a vista:', view);
+                    
+                    try {
+                        // Actualizar botones
+                        navButtons.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        // Actualizar vistas
+                        const views = document.querySelectorAll('.view');
+                        views.forEach(v => v.classList.remove('active'));
+                        
+                        const targetView = document.getElementById(view);
+                        if (targetView) {
+                            targetView.classList.add('active');
+                            log('Vista activada:', view);
+                            
+                            // Actualizar contenido según vista
+                            if (view === 'proposals') {
+                                log('Renderizando propuestas...');
+                                renderAllProposals();
+                            }
+                        } else {
+                            console.error('Vista no encontrada:', view);
+                        }
+                    } catch (error) {
+                        console.error('Error al cambiar de vista:', error);
+                    }
+                });
+            });
+            
+            log('Navegación inicializada correctamente');
+        }
+
+        // ============================================
+        // GESTIÓN DE INDICADORES
+        // ============================================
+
+        function renderIndicators() {
+            const container = document.getElementById('factorsList');
+            if (!container) {
+                console.error('No se encontró el contenedor factorsList');
+                return;
+            }
+            container.innerHTML = '';
+
+            try {
+                FACTORS_STRUCTURE.forEach(factor => {
+                    const factorCard = createFactorCard(factor);
+                    container.appendChild(factorCard);
+                });
+            } catch (error) {
+                console.error('Error al renderizar indicadores:', error);
+                container.innerHTML = '<p>Error al cargar los indicadores. Por favor, recarga la página.</p>';
+            }
+        }
+
+        function createFactorCard(factor) {
+            const card = document.createElement('div');
+            card.className = 'factor-card';
+
+            const header = document.createElement('div');
+            header.className = 'factor-header';
+            header.innerHTML = `
+                <h3>${factor.name}</h3>
+                <span class="toggle">▼</span>
+            `;
+            header.onclick = () => toggleFactor(card);
+
+            const content = document.createElement('div');
+            content.className = 'factor-content';
+
+            factor.subfactors.forEach(subfactor => {
+                const subfactorDiv = createSubfactorSection(subfactor, factor.id);
+                content.appendChild(subfactorDiv);
+            });
+
+            card.appendChild(header);
+            card.appendChild(content);
+
+            return card;
+        }
+
+        function createSubfactorSection(subfactor, factorId) {
+            const div = document.createElement('div');
+            div.className = 'subfactor';
+            
+            div.innerHTML = `<h4>${subfactor.name}</h4>`;
+
+            // Mostrar cada indicador predefinido
+            subfactor.indicators.forEach((indicatorName, index) => {
+                const indicatorKey = `${subfactor.id}.${index + 1}`;
+                const selectedIndicator = appData.selectedIndicators.find(ind => ind.key === indicatorKey);
+                
+                const indicatorDiv = document.createElement('div');
+                indicatorDiv.style.cssText = 'margin-bottom: 1rem; padding: 0.75rem; background: #f8f9fa; border-radius: 4px; border-left: 3px solid #1565c0;';
+                
+                if (selectedIndicator) {
+                    // Indicador con propuestas
+                    indicatorDiv.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                            <div style="flex: 1;">
+                                <span class="indicator-number">Indicador ${selectedIndicator.number}</span>
+                                <strong style="margin-left: 0.5rem;">${indicatorName}</strong>
+                            </div>
+                        </div>
+                        <div id="proposals-${indicatorKey.replace(/\./g, '-')}">
+                            ${selectedIndicator.proposals.map(p => createProposalHTML(p, selectedIndicator.number)).join('')}
+                        </div>
+                    `;
+                    
+                    // Añadir botón con event listener
+                    const addButton = document.createElement('button');
+                    addButton.className = 'btn btn-success btn-small';
+                    addButton.textContent = '+ Añadir Propuesta';
+                    addButton.onclick = () => openProposalModal(indicatorKey, indicatorName, selectedIndicator.number);
+                    indicatorDiv.querySelector('div').appendChild(addButton);
+                } else {
+                    // Indicador sin seleccionar
+                    const contentDiv = document.createElement('div');
+                    contentDiv.style.cssText = 'display: flex; justify-content: space-between; align-items: center;';
+                    
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = indicatorName;
+                    
+                    const selectButton = document.createElement('button');
+                    selectButton.className = 'btn btn-primary btn-small';
+                    selectButton.textContent = 'Seleccionar Indicador';
+                    selectButton.onclick = () => selectIndicator(indicatorKey, indicatorName);
+                    
+                    contentDiv.appendChild(nameSpan);
+                    contentDiv.appendChild(selectButton);
+                    indicatorDiv.appendChild(contentDiv);
+                }
+                
+                div.appendChild(indicatorDiv);
+            });
+
+            return div;
+        }
+
+        function selectIndicator(indicatorKey, indicatorName) {
+            try {
+                log('Seleccionando indicador:', indicatorKey);
+                
+                ensureAppDataIntegrity();
+                
+                // Verificar si ya está seleccionado
+                if (appData.selectedIndicators && appData.selectedIndicators.find(ind => ind.key === indicatorKey)) {
+                    log('Indicador ya seleccionado');
+                    return;
+                }
+
+                // Añadir a indicadores seleccionados
+                appData.selectedIndicators.push({
+                    key: indicatorKey,
+                    name: indicatorName,
+                    number: appData.nextIndicatorNumber++,
+                    proposals: []
+                });
+
+                log('Indicador seleccionado:', { key: indicatorKey, number: appData.nextIndicatorNumber - 1 });
+
+                saveData();
+                renderIndicators();
+                updateDashboard();
+            } catch (error) {
+                console.error('Error en selectIndicator:', error);
+                alert('Error al seleccionar el indicador: ' + error.message);
+            }
+        }
+
+        function createProposalHTML(proposal, indicatorNumber) {
+            const priorities = {
+                'alta': { color: 'var(--danger)', icon: '🔴' },
+                'media': { color: 'var(--warning)', icon: '🟡' },
+                'baja': { color: 'var(--success)', icon: '🟢' }
+            };
+
+            const priority = priorities[proposal.priority] || priorities['media'];
+
+            const proposalDiv = document.createElement('div');
+            proposalDiv.className = 'proposal-item';
+            proposalDiv.style.borderLeft = `4px solid ${priority.color}`;
+            
+            proposalDiv.innerHTML = `
+                <div class="proposal-header">
+                    <div class="proposal-text">
+                        <strong>${priority.icon} Propuesta ${proposal.number}</strong>
+                        <p style="margin-top: 0.5rem;">${proposal.text}</p>
+                    </div>
+                    <div class="proposal-actions no-print"></div>
+                </div>
+                <div class="proposal-meta">
+                    <div class="proposal-meta-item">
+                        <strong>👥 Agentes:</strong> ${proposal.agents}
+                    </div>
+                    <div class="proposal-meta-item">
+                        <strong>📅 Temporalización:</strong> ${proposal.timing}
+                    </div>
+                    <div class="proposal-meta-item">
+                        <strong>📊 Indicador:</strong> ${indicatorNumber}
+                    </div>
+                </div>
+            `;
+
+            // Añadir botones con event listeners
+            const actionsDiv = proposalDiv.querySelector('.proposal-actions');
+            
+            const editBtn = document.createElement('button');
+            editBtn.className = 'btn btn-small btn-primary btn-icon';
+            editBtn.title = 'Editar';
+            editBtn.textContent = '✏️';
+            editBtn.onclick = () => editProposal(proposal.id);
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'btn btn-small btn-danger btn-icon';
+            deleteBtn.title = 'Eliminar';
+            deleteBtn.textContent = '🗑️';
+            deleteBtn.onclick = () => deleteProposal(proposal.id);
+            
+            actionsDiv.appendChild(editBtn);
+            actionsDiv.appendChild(deleteBtn);
+
+            return proposalDiv.outerHTML;
+        }
+
+        // ============================================
+        // MODAL DE PROPUESTAS
+        // ============================================
+
+        function initializeEventListeners() {
+            // Botones principales
+            const btnPrintReport = document.getElementById('btnPrintReport');
+            if (btnPrintReport) btnPrintReport.addEventListener('click', printFullReport);
+            
+            const btnExportExcel = document.getElementById('btnExportExcel');
+            if (btnExportExcel) btnExportExcel.addEventListener('click', generateExcel);
+            
+            // Botones de configuración
+            const btnSaveConfig = document.getElementById('btnSaveConfig');
+            if (btnSaveConfig) btnSaveConfig.addEventListener('click', saveConfig);
+            
+            const btnExportData = document.getElementById('btnExportData');
+            if (btnExportData) btnExportData.addEventListener('click', exportData);
+            
+            const btnImportData = document.getElementById('btnImportData');
+            if (btnImportData) btnImportData.addEventListener('click', importData);
+            
+            const btnClearData = document.getElementById('btnClearData');
+            if (btnClearData) btnClearData.addEventListener('click', clearData);
+            
+            // Modal
+            const btnCloseModal = document.getElementById('btnCloseModal');
+            if (btnCloseModal) btnCloseModal.addEventListener('click', closeModal);
+
+            // Priority selection
+            document.querySelectorAll('.priority-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.priority-option').forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('proposalPriority').value = this.dataset.priority;
+                });
+            });
+
+            // Form submit
+            document.getElementById('proposalForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveProposal();
+            });
+        }
+
+        function openProposalModal(indicatorKey, indicatorName, indicatorNumber) {
+            document.getElementById('proposalId').value = '';
+            document.getElementById('proposalIndicatorId').value = indicatorKey;
+            document.getElementById('selectedIndicatorInfo').innerHTML = `
+                <strong>Indicador ${indicatorNumber}:</strong> ${indicatorName}
+            `;
+            document.getElementById('proposalForm').reset();
+            document.querySelectorAll('.priority-option').forEach(o => o.classList.remove('selected'));
+            document.getElementById('proposalModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('proposalModal').classList.remove('active');
+        }
+
+        function saveProposal() {
+            try {
+                log('Guardando propuesta...');
+                
+                const proposalId = document.getElementById('proposalId').value;
+                const indicatorKey = document.getElementById('proposalIndicatorId').value;
+                
+                const proposalText = document.getElementById('proposalText');
+                const proposalAgents = document.getElementById('proposalAgents');
+                const proposalTiming = document.getElementById('proposalTiming');
+                const proposalPriority = document.getElementById('proposalPriority');
+                
+                if (!proposalText || !proposalAgents || !proposalTiming || !proposalPriority) {
+                    alert('Error: No se encontraron todos los campos del formulario');
+                    return;
+                }
+                
+                const proposal = {
+                    id: proposalId || Date.now().toString(),
+                    number: proposalId ? parseInt(proposalId.split('-')[1]) : appData.nextProposalNumber++,
+                    text: proposalText.value,
+                    agents: proposalAgents.value,
+                    timing: proposalTiming.value,
+                    priority: proposalPriority.value,
+                    createdAt: new Date().toISOString()
+                };
+
+                if (!proposal.priority) {
+                    alert('Por favor, selecciona una prioridad');
+                    return;
+                }
+
+                ensureAppDataIntegrity();
+                
+                // Encontrar el indicador
+                const indicator = appData.selectedIndicators.find(ind => ind.key === indicatorKey);
+                if (!indicator) {
+                    alert('Error: No se encontró el indicador');
+                    return;
+                }
+                
+                if (!indicator.proposals) {
+                    indicator.proposals = [];
+                }
+
+                if (proposalId) {
+                    // Editar propuesta existente
+                    const index = indicator.proposals.findIndex(p => p.id === proposalId);
+                    if (index !== -1) {
+                        indicator.proposals[index] = proposal;
+                        log('Propuesta editada:', proposal.number);
+                    }
+                } else {
+                    // Nueva propuesta
+                    indicator.proposals.push(proposal);
+                    log('Nueva propuesta creada:', proposal.number);
+                }
+
+                saveData();
+                closeModal();
+                renderIndicators();
+                updateDashboard();
+            } catch (error) {
+                console.error('Error en saveProposal:', error);
+                alert('Error al guardar la propuesta: ' + error.message);
+            }
+        }
+
+        function editProposal(proposalId) {
+            try {
+                log('Editando propuesta:', proposalId);
+                
+                ensureAppDataIntegrity();
+                
+                // Buscar la propuesta
+                let proposal = null;
+                let indicatorKey = null;
+                let indicatorNumber = null;
+
+                if (appData.selectedIndicators) {
+                    for (const indicator of appData.selectedIndicators) {
+                        if (indicator.proposals) {
+                            const found = indicator.proposals.find(p => p.id === proposalId);
+                            if (found) {
+                                proposal = found;
+                                indicatorKey = indicator.key;
+                                indicatorNumber = indicator.number;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (!proposal) {
+                    alert('No se encontró la propuesta');
+                    return;
+                }
+
+                // Llenar el formulario
+                const proposalIdEl = document.getElementById('proposalId');
+                const proposalIndicatorIdEl = document.getElementById('proposalIndicatorId');
+                const selectedIndicatorInfo = document.getElementById('selectedIndicatorInfo');
+                const proposalTextEl = document.getElementById('proposalText');
+                const proposalAgentsEl = document.getElementById('proposalAgents');
+                const proposalTimingEl = document.getElementById('proposalTiming');
+                const proposalPriorityEl = document.getElementById('proposalPriority');
+                
+                if (proposalIdEl) proposalIdEl.value = proposalId;
+                if (proposalIndicatorIdEl) proposalIndicatorIdEl.value = indicatorKey;
+                if (selectedIndicatorInfo) {
+                    selectedIndicatorInfo.innerHTML = `<strong>Indicador ${indicatorNumber}</strong>`;
+                }
+                if (proposalTextEl) proposalTextEl.value = proposal.text || '';
+                if (proposalAgentsEl) proposalAgentsEl.value = proposal.agents || '';
+                if (proposalTimingEl) proposalTimingEl.value = proposal.timing || '';
+                
+                document.querySelectorAll('.priority-option').forEach(o => {
+                    o.classList.toggle('selected', o.dataset.priority === proposal.priority);
+                });
+                if (proposalPriorityEl) proposalPriorityEl.value = proposal.priority || '';
+
+                document.getElementById('proposalModal').classList.add('active');
+                log('Formulario de edición llenado');
+            } catch (error) {
+                console.error('Error en editProposal:', error);
+                alert('Error al editar la propuesta: ' + error.message);
+            }
+        }
+
+        function deleteProposal(proposalId) {
+            try {
+                if (!confirm('¿Eliminar esta propuesta?')) return;
+                
+                log('Eliminando propuesta:', proposalId);
+                
+                ensureAppDataIntegrity();
+                
+                // Buscar y eliminar la propuesta
+                let found = false;
+                if (appData.selectedIndicators) {
+                    for (const indicator of appData.selectedIndicators) {
+                        if (indicator.proposals) {
+                            const initialLength = indicator.proposals.length;
+                            indicator.proposals = indicator.proposals.filter(p => p.id !== proposalId);
+                            if (indicator.proposals.length < initialLength) {
+                                found = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (found) {
+                    saveData();
+                    renderIndicators();
+                    updateDashboard();
+                    log('Propuesta eliminada correctamente');
+                } else {
+                    log('Propuesta no encontrada');
+                }
+            } catch (error) {
+                console.error('Error en deleteProposal:', error);
+                alert('Error al eliminar la propuesta: ' + error.message);
+            }
+        }
+
+        // ============================================
+        // DASHBOARD
+        // ============================================
+
+        function updateDashboard() {
+            try {
+                log('Actualizando dashboard...');
+                
+                // Asegurar integridad
+                ensureAppDataIntegrity();
+                
+                if (!appData.selectedIndicators) {
+                    appData.selectedIndicators = [];
+                }
+                
+                const totalIndicators = appData.selectedIndicators.length;
+                const totalProposals = appData.selectedIndicators.reduce((sum, ind) => {
+                    return sum + (ind.proposals ? ind.proposals.length : 0);
+                }, 0);
+                const highPriority = appData.selectedIndicators.reduce((sum, ind) => {
+                    if (!ind.proposals) return sum;
+                    return sum + ind.proposals.filter(p => p.priority === 'alta').length;
+                }, 0);
+                const indicatorsWithProposals = appData.selectedIndicators.filter(ind => {
+                    return ind.proposals && ind.proposals.length > 0;
+                }).length;
+
+                const totalIndicatorsEl = document.getElementById('totalIndicators');
+                const totalProposalsEl = document.getElementById('totalProposals');
+                const highPriorityEl = document.getElementById('highPriority');
+                const indicatorsWithProposalsEl = document.getElementById('indicatorsWithProposals');
+
+                if (totalIndicatorsEl) totalIndicatorsEl.textContent = totalIndicators;
+                if (totalProposalsEl) totalProposalsEl.textContent = totalProposals;
+                if (highPriorityEl) highPriorityEl.textContent = highPriority;
+                if (indicatorsWithProposalsEl) indicatorsWithProposalsEl.textContent = indicatorsWithProposals;
+
+                renderDashboardIndicators();
+                
+                log('Dashboard actualizado:', { totalIndicators, totalProposals, highPriority });
+            } catch (error) {
+                console.error('Error en updateDashboard:', error);
+            }
+        }
+
+        function renderDashboardIndicators() {
+            try {
+                const container = document.getElementById('dashboardIndicators');
+                if (!container) {
+                    log('Contenedor dashboardIndicators no encontrado');
+                    return;
+                }
+                
+                if (!appData.selectedIndicators) {
+                    appData.selectedIndicators = [];
+                }
+                
+                const indicatorsWithProposals = appData.selectedIndicators.filter(ind => {
+                    return ind.proposals && ind.proposals.length > 0;
+                });
+
+                if (indicatorsWithProposals.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-secondary);">No hay indicadores con propuestas todavía.</div>';
+                    return;
+                }
+
+                container.innerHTML = indicatorsWithProposals.map(ind => `
+                    <div class="indicator-item" style="margin-bottom: 1rem;">
+                        <div style="margin-bottom: 0.5rem;">
+                            <span class="indicator-number">Indicador ${ind.number || 0}</span>
+                            <strong style="margin-left: 0.5rem;">${ind.name || 'Sin nombre'}</strong>
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                            ${ind.proposals ? ind.proposals.length : 0} propuesta(s) de mejora
+                        </p>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error en renderDashboardIndicators:', error);
+            }
+        }
+
+        // ============================================
+        // VISTA DE TODAS LAS PROPUESTAS
+        // ============================================
+
+        function renderAllProposals() {
+            try {
+                const container = document.getElementById('allProposals');
+                if (!container) {
+                    log('Contenedor allProposals no encontrado');
+                    return;
+                }
+                
+                ensureAppDataIntegrity();
+                
+                const allProposals = [];
+                if (appData.selectedIndicators) {
+                    appData.selectedIndicators.forEach(indicator => {
+                        if (indicator.proposals) {
+                            indicator.proposals.forEach(proposal => {
+                                allProposals.push({
+                                    ...proposal,
+                                    indicatorNumber: indicator.number || 0,
+                                    indicatorName: indicator.name || 'Sin nombre'
+                                });
+                            });
+                        }
+                    });
+                }
+
+                if (allProposals.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-secondary);">No hay propuestas registradas todavía.</div>';
+                    return;
+                }
+
+                container.innerHTML = '';
+                
+                allProposals.forEach(proposal => {
+                    const priorities = {
+                        'alta': { color: 'var(--danger)', icon: '🔴' },
+                        'media': { color: 'var(--warning)', icon: '🟡' },
+                        'baja': { color: 'var(--success)', icon: '🟢' }
+                    };
+                    const priority = priorities[proposal.priority] || priorities['media'];
+
+                    const proposalDiv = document.createElement('div');
+                    proposalDiv.className = 'proposal-item';
+                    proposalDiv.style.borderLeft = `4px solid ${priority.color}`;
+                    
+                    proposalDiv.innerHTML = `
+                        <div class="proposal-header">
+                            <div>
+                                <strong>${priority.icon} Propuesta ${proposal.number || 0}</strong>
+                                <p style="margin-top: 0.5rem;">${proposal.text || ''}</p>
+                                <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                                    📊 Indicador ${proposal.indicatorNumber}: ${proposal.indicatorName}
+                                </div>
+                            </div>
+                            <div class="proposal-actions"></div>
+                        </div>
+                        <div class="proposal-meta">
+                            <div class="proposal-meta-item">
+                                <strong>👥 Agentes:</strong> ${proposal.agents || 'No especificado'}
+                            </div>
+                            <div class="proposal-meta-item">
+                                <strong>📅 Temporalización:</strong> ${proposal.timing || 'No especificado'}
+                            </div>
+                        </div>
+                    `;
+
+                    // Añadir botones con event listeners
+                    const actionsDiv = proposalDiv.querySelector('.proposal-actions');
+                    
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'btn btn-small btn-primary btn-icon';
+                    editBtn.textContent = '✏️';
+                    editBtn.onclick = () => editProposal(proposal.id);
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn btn-small btn-danger btn-icon';
+                    deleteBtn.textContent = '🗑️';
+                    deleteBtn.onclick = () => deleteProposal(proposal.id);
+                    
+                    actionsDiv.appendChild(editBtn);
+                    actionsDiv.appendChild(deleteBtn);
+                    
+                    container.appendChild(proposalDiv);
+                });
+                
+                log('Propuestas renderizadas:', allProposals.length);
+            } catch (error) {
+                console.error('Error en renderAllProposals:', error);
+            }
+        }
+
+        // ============================================
+        // CONFIGURACIÓN
+        // ============================================
+
+        function saveConfig() {
+            try {
+                log('Guardando configuración...');
+                
+                ensureAppDataIntegrity();
+                
+                const centerName = document.getElementById('configCenterName');
+                const centerCode = document.getElementById('configCenterCode');
+                const schoolYear = document.getElementById('configSchoolYear');
+                
+                if (centerName) appData.config.centerName = centerName.value;
+                if (centerCode) appData.config.centerCode = centerCode.value;
+                if (schoolYear) appData.config.schoolYear = schoolYear.value;
+                
+                updateHeaderInfo();
+                saveData();
+                alert('Configuración guardada correctamente');
+                log('Configuración guardada');
+            } catch (error) {
+                console.error('Error en saveConfig:', error);
+                alert('Error al guardar la configuración: ' + error.message);
+            }
+        }
+
+        function updateHeaderInfo() {
+            try {
+                if (!appData || !appData.config) {
+                    log('appData.config no disponible en updateHeaderInfo');
+                    return;
+                }
+                
+                const centerName = document.getElementById('centerName');
+                const schoolYear = document.getElementById('schoolYear');
+                const printCenterName = document.getElementById('printCenterName');
+                const printCenterCode = document.getElementById('printCenterCode');
+                const printSchoolYear = document.getElementById('printSchoolYear');
+                
+                if (centerName) {
+                    centerName.textContent = appData.config.centerName || 'CEIP';
+                }
+                if (schoolYear) {
+                    schoolYear.textContent = 'Curso ' + (appData.config.schoolYear || '2024/2025');
+                }
+                if (printCenterName) {
+                    printCenterName.textContent = appData.config.centerName || 'CEIP';
+                }
+                if (printCenterCode) {
+                    printCenterCode.textContent = appData.config.centerCode || '18008853';
+                }
+                if (printSchoolYear) {
+                    printSchoolYear.textContent = appData.config.schoolYear || '2024/2025';
+                }
+                
+                log('Header actualizado correctamente');
+            } catch (error) {
+                console.error('Error en updateHeaderInfo:', error);
+            }
+        }
+
+        // ============================================
+        // UTILIDADES
+        // ============================================
+
+        function toggleFactor(card) {
+            const header = card.querySelector('.factor-header');
+            const content = card.querySelector('.factor-content');
+            
+            header.classList.toggle('collapsed');
+            content.classList.toggle('collapsed');
+        }
+
+        // ============================================
+        // IMPRESIÓN Y EXPORTACIÓN
+        // ============================================
+
+        function printFullReport() {
+            // Expandir todos los factores
+            document.querySelectorAll('.factor-content').forEach(content => {
+                content.classList.remove('collapsed');
+            });
+            document.querySelectorAll('.factor-header').forEach(header => {
+                header.classList.remove('collapsed');
+            });
+
+            // Crear tabla resumen si no existe
+            let summaryDiv = document.getElementById('printSummaryTable');
+            if (!summaryDiv) {
+                summaryDiv = document.createElement('div');
+                summaryDiv.id = 'printSummaryTable';
+                summaryDiv.className = 'print-only summary-table';
+                document.querySelector('main').appendChild(summaryDiv);
+            }
+
+            summaryDiv.innerHTML = generateSummaryTable();
+
+            // Imprimir
+            window.print();
+        }
+
+        function generateSummaryTable() {
+            const allProposals = [];
+            appData.selectedIndicators.forEach(indicator => {
+                indicator.proposals.forEach(proposal => {
+                    allProposals.push({
+                        ...proposal,
+                        indicatorNumber: indicator.number,
+                        indicatorName: indicator.name
+                    });
+                });
+            });
+
+            if (allProposals.length === 0) {
+                return '<h2>Tabla Resumen de Propuestas</h2><p>No hay propuestas registradas.</p>';
+            }
+
+            // Ordenar por número de propuesta
+            allProposals.sort((a, b) => a.number - b.number);
+
+            let html = '<h2>TABLA RESUMEN DE PROPUESTAS DE MEJORA</h2>';
+            html += '<table>';
+            html += '<thead><tr>';
+            html += '<th style="width: 10%;">N° Propuesta</th>';
+            html += '<th style="width: 8%;">N° Indicador</th>';
+            html += '<th style="width: 37%;">Propuesta de Mejora</th>';
+            html += '<th style="width: 25%;">Agentes Implicados</th>';
+            html += '<th style="width: 20%;">Temporalización</th>';
+            html += '</tr></thead><tbody>';
+
+            allProposals.forEach(proposal => {
+                const priorityIcon = {
+                    'alta': '🔴',
+                    'media': '🟡',
+                    'baja': '🟢'
+                }[proposal.priority] || '';
+
+                html += '<tr>';
+                html += `<td style="text-align: center;"><strong>${proposal.number}</strong></td>`;
+                html += `<td style="text-align: center;">${proposal.indicatorNumber}</td>`;
+                html += `<td>${priorityIcon} ${proposal.text}</td>`;
+                html += `<td>${proposal.agents}</td>`;
+                html += `<td>${proposal.timing}</td>`;
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+            return html;
+        }
+
+        function generateExcel() {
+            const allProposals = [];
+            appData.selectedIndicators.forEach(indicator => {
+                indicator.proposals.forEach(proposal => {
+                    allProposals.push({
+                        ...proposal,
+                        indicatorNumber: indicator.number,
+                        indicatorName: indicator.name
+                    });
+                });
+            });
+
+            let csv = 'N° Propuesta,N° Indicador,Nombre Indicador,Propuesta de Mejora,Agentes Implicados,Temporalización,Prioridad\n';
+            
+            allProposals.sort((a, b) => a.number - b.number).forEach(prop => {
+                csv += `"${prop.number}","${prop.indicatorNumber}","${prop.indicatorName}","${prop.text}","${prop.agents}","${prop.timing}","${prop.priority}"\n`;
+            });
+
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `plan-mejora-${appData.config.centerName}-${appData.config.schoolYear}.csv`;
+            link.click();
+        }
+
+        // ============================================
+        // PERSISTENCIA DE DATOS
+        // ============================================
+
+        function saveData() {
+            if (!hasLocalStorage) {
+                log('localStorage no disponible, datos no guardados');
+                return;
+            }
+            
+            try {
+                const dataStr = JSON.stringify(appData);
+                localStorage.setItem('planMejoraData', dataStr);
+                log('Datos guardados correctamente');
+            } catch (error) {
+                console.error('Error al guardar datos:', error);
+            }
+        }
+
+        function loadData() {
+            log('Cargando datos...');
+            
+            // Asegurar integridad de appData
+            ensureAppDataIntegrity();
+            
+            if (!hasLocalStorage) {
+                log('localStorage no disponible, usando datos por defecto');
+                updateHeaderInfo();
+                return;
+            }
+            
+            try {
+                const saved = localStorage.getItem('planMejoraData');
+                if (saved) {
+                    const loaded = JSON.parse(saved);
+                    
+                    // Validar que los datos cargados tienen la estructura correcta
+                    if (loaded && typeof loaded === 'object') {
+                        appData = loaded;
+                        ensureAppDataIntegrity(); // Asegurar que todas las propiedades existen
+                        
+                        log('Datos cargados:', {
+                            indicadores: appData.selectedIndicators ? appData.selectedIndicators.length : 0,
+                            propuestas: appData.selectedIndicators ? 
+                                appData.selectedIndicators.reduce((sum, ind) => sum + (ind.proposals ? ind.proposals.length : 0), 0) : 0
+                        });
+                        
+                        // Asegurar que existen los contadores
+                        if (!appData.nextIndicatorNumber) {
+                            const numbers = appData.selectedIndicators.map(i => i.number || 0);
+                            appData.nextIndicatorNumber = numbers.length > 0 ? Math.max(...numbers) + 1 : 1;
+                        }
+                        if (!appData.nextProposalNumber) {
+                            let maxProposal = 0;
+                            if (appData.selectedIndicators) {
+                                appData.selectedIndicators.forEach(ind => {
+                                    if (ind.proposals) {
+                                        ind.proposals.forEach(p => {
+                                            if (p.number && p.number > maxProposal) maxProposal = p.number;
+                                        });
+                                    }
+                                });
+                            }
+                            appData.nextProposalNumber = maxProposal + 1;
+                        }
+                    } else {
+                        log('Datos cargados inválidos, usando valores por defecto');
+                        ensureAppDataIntegrity();
+                    }
+                } else {
+                    log('No hay datos guardados, usando valores por defecto');
+                }
+            } catch (error) {
+                console.error('Error al cargar datos:', error);
+                ensureAppDataIntegrity();
+            }
+            
+            // Load config to UI - con protección contra elementos null
+            try {
+                const configCenterName = document.getElementById('configCenterName');
+                const configCenterCode = document.getElementById('configCenterCode');
+                const configSchoolYear = document.getElementById('configSchoolYear');
+                
+                if (configCenterName && appData.config) {
+                    configCenterName.value = appData.config.centerName || '';
+                }
+                if (configCenterCode && appData.config) {
+                    configCenterCode.value = appData.config.centerCode || '';
+                }
+                if (configSchoolYear && appData.config) {
+                    configSchoolYear.value = appData.config.schoolYear || '';
+                }
+                
+                updateHeaderInfo();
+                log('Configuración cargada en UI');
+            } catch (error) {
+                console.error('Error al cargar configuración en UI:', error);
+            }
+        }
+
+        function exportData() {
+            try {
+                ensureAppDataIntegrity();
+                const dataStr = JSON.stringify(appData, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `backup-plan-mejora-${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+                log('Datos exportados correctamente');
+            } catch (error) {
+                console.error('Error al exportar datos:', error);
+                alert('Error al exportar datos: ' + error.message);
+            }
+        }
+
+        function importData() {
+            try {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const imported = JSON.parse(event.target.result);
+                            appData = imported;
+                            ensureAppDataIntegrity();
+                            saveData();
+                            log('Datos importados correctamente');
+                            location.reload();
+                        } catch (error) {
+                            console.error('Error al parsear JSON:', error);
+                            alert('Error al importar: archivo no válido');
+                        }
+                    };
+                    reader.onerror = () => {
+                        alert('Error al leer el archivo');
+                    };
+                    reader.readAsText(file);
+                };
+                input.click();
+            } catch (error) {
+                console.error('Error en importData:', error);
+                alert('Error al importar datos: ' + error.message);
+            }
+        }
+
+        function clearData() {
+            try {
+                if (!confirm('¿Estás seguro de que quieres borrar TODOS los datos? Esta acción no se puede deshacer.')) return;
+                if (!confirm('Última confirmación: Se borrarán todos los indicadores y propuestas.')) return;
+                
+                if (hasLocalStorage) {
+                    localStorage.removeItem('planMejoraData');
+                }
+                log('Datos borrados, recargando página...');
+                location.reload();
+            } catch (error) {
+                console.error('Error en clearData:', error);
+                alert('Error al borrar datos: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
